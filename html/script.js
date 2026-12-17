@@ -326,8 +326,11 @@ $(document).ready(function () {
       drawWheel(segments);
     } else {
       const svg = $(".wheel");
+      const c = getWheelColors();
+      const { CENTER_X: x, CENTER_Y: y, RADIUS: r } = CONFIG.WHEEL;
       svg.html(
-        `<text x="${CONFIG.WHEEL.CENTER_X}" y="${CONFIG.WHEEL.CENTER_Y}" fill="${getWheelColors().center}" font-size="20" text-anchor="middle" dominant-baseline="middle">Chưa có người tham dự</text>`
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.segment1}"/>` +
+          `<text x="${x}" y="${y + r * 0.62}" fill="${c.text1}" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="middle">Chưa có người tham dự</text>`
       );
     }
   }

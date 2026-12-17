@@ -827,7 +827,57 @@ $(function () {
     });
   })();
 
+  // ----- Bộ chủ đề có sẵn (ảnh nằm trong /images/themes/<key>/) -----
+  const THEME_PACKS = [
+    { key: null, name: "Mặc định EZtech", palette: "Xanh lá (mặc định)", thumb: "/images/bg-2.png" },
+    { key: "tet", name: "Tết Nguyên Đán", palette: "Đỏ Tết" },
+    { key: "tat-nien", name: "Tất niên", palette: "Vàng đen" },
+    { key: "khai-truong", name: "Khai trương", palette: "Cam" },
+    { key: "gala", name: "Gala / Vinh danh", palette: "Tím" },
+    { key: "giang-sinh", name: "Giáng sinh", palette: "Xanh lá (mặc định)" },
+  ];
+  const packColors = (pack) => (PRESETS.find((p) => p.name === pack.palette) || PRESETS[0]).colors;
+
+  (function buildThemePacks() {
+    THEME_PACKS.forEach((pack, i) => {
+      const c = packColors(pack);
+      const el = $(`<button type="button" class="theme-pack" data-index="${i}">
+          <span class="theme-pack-thumb"><img alt="" loading="lazy"><i class="li icon-check"></i></span>
+          <span class="theme-pack-info"><span class="theme-pack-name"></span>
+            <span class="theme-pack-swatches"><span></span><span></span><span></span></span></span>
+        </button>`);
+      el.find("img").attr("src", pack.thumb || `/images/themes/${pack.key}/thumb.jpg`);
+      el.find(".theme-pack-name").text(pack.name);
+      el.find(".theme-pack-swatches span").each(function (k) {
+        $(this).css("background", [c.segment1, c.segment2, c.center][k]);
+      });
+      $("#theme-packs").append(el);
+    });
+  })();
+
+  function renderThemePacks() {
+    const img = state.theme.images;
+    const keys = ["background", "title", "arrow", "frame"];
+    $("#theme-packs .theme-pack").each(function () {
+      const pack = THEME_PACKS[$(this).data("index")];
+      const active = pack.key ? keys.every((k) => img[k] === "@" + pack.key) : keys.every((k) => !img[k]);
+      $(this).toggleClass("active", active).attr("aria-pressed", active);
+    });
+  }
+
+  $("#theme-packs").on("click", ".theme-pack", function () {
+    const pack = THEME_PACKS[$(this).data("index")];
+    const v = pack.key ? "@" + pack.key : null;
+    run(
+      "saveTheme",
+      { images: { background: v, title: v, arrow: v, frame: v }, colors: pack.key ? packColors(pack) : null },
+      "Đã áp dụng chủ đề " + pack.name,
+      { quiet: true }
+    );
+  });
+
   function renderThemeImages() {
+    renderThemePacks();
     const images = state.theme.images;
     Object.keys(IMAGE_SLOTS).forEach((key) => {
       const card = $(`.theme-image-card[data-key="${key}"]`);

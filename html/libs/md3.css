@@ -760,3 +760,9 @@ body {
 code {
     color: #9c2a63;
 }
+
+/* Ẩn nút "hiện mật khẩu" có sẵn của Edge / IE (trang đã có nút riêng) */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}

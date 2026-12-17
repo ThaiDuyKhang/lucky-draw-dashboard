@@ -1741,3 +1741,121 @@ body.md3-login .card-body {
     flex: 1 1 220px;
     min-width: 0;
 }
+
+
+/* ---------- Bộ chủ đề có sẵn ---------- */
+.theme-packs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.theme-pack {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: 16px;
+    background: var(--md-surface-container-lowest);
+    overflow: hidden;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .2s, transform .2s;
+}
+
+.theme-pack:hover {
+    border-color: var(--md-outline);
+    box-shadow: var(--md-elev-1);
+}
+
+.theme-pack:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--md-primary) 40%, transparent);
+    outline-offset: 2px;
+}
+
+.theme-pack.active {
+    border-color: var(--md-primary);
+    box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+
+.theme-pack-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--md-surface-container);
+}
+
+.theme-pack-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.theme-pack-thumb .li {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--md-primary);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: var(--md-elev-1);
+}
+
+.theme-pack.active .theme-pack-thumb .li {
+    display: flex;
+}
+
+.theme-pack-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+}
+
+.theme-pack-name {
+    font-weight: 500;
+    font-size: .9rem;
+    color: var(--md-on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.theme-pack-swatches {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.theme-pack-swatches span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, .12);
+}
+
+.theme-pack-swatches span + span {
+    margin-left: -4px;
+}
+
+@media (max-width: 575.98px) {
+    .theme-packs {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .theme-pack-info {
+        padding: 8px 10px;
+    }
+
+    .theme-pack-name {
+        font-size: .8rem;
+    }
+}

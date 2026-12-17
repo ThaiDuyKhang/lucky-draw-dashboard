@@ -16,6 +16,9 @@
     centerText: "#f3ffe1",
   };
 
+  // Ảnh của bộ chủ đề có sẵn (giá trị "@tet", "@gala"...)
+  const PRESET_FILES = { background: "bg.jpg", title: "title.webp", arrow: "arrow.webp", frame: "rim.webp" };
+
   function goLogin() {
     const next = location.pathname + location.search;
     location.href = "/login?next=" + encodeURIComponent(next);
@@ -69,7 +72,11 @@
     },
     audioUrl: (id) => "/api/audio/" + id,
     logout: () => request("POST", "/api/logout", {}),
-    imageUrl: (id, key) => (id ? "/api/image/" + id : DEFAULT_IMAGES[key] || ""),
+    imageUrl: (id, key) => {
+      if (!id) return DEFAULT_IMAGES[key] || "";
+      if (id[0] === "@") return "/images/themes/" + id.slice(1) + "/" + (PRESET_FILES[key] || "");
+      return "/api/image/" + id;
+    },
     DEFAULT_IMAGES,
     DEFAULT_COLORS,
   };
@@ -126,10 +133,10 @@
   api.applyTheme = function (theme) {
     const images = (theme && theme.images) || {};
     document.body.style.backgroundImage = images.background
-      ? 'url("' + api.imageUrl(images.background) + '")'
+      ? 'url("' + api.imageUrl(images.background, "background") + '")'
       : "";
     document.querySelectorAll(".main-title").forEach((el) => {
-      el.style.backgroundImage = images.title ? 'url("' + api.imageUrl(images.title) + '")' : "";
+      el.style.backgroundImage = images.title ? 'url("' + api.imageUrl(images.title, "title") + '")' : "";
     });
     document.querySelectorAll(".spin-button-image").forEach((el) => {
       const src = api.imageUrl(images.arrow, "arrow");

@@ -279,7 +279,7 @@ export default {
 
     // Trang admin: chưa đăng nhập -> chuyển tới /login
     if (ADMIN_PAGES.has(url.pathname) && !(await isLoggedIn(request, env))) {
-      const next = url.pathname === "/index.html" ? "/" : url.pathname;
+      const next = url.pathname === "/" || url.pathname === "/index.html" ? "/dashboard" : url.pathname;
       return Response.redirect(`${url.origin}/login?next=${encodeURIComponent(next)}`, 302);
     }
 
