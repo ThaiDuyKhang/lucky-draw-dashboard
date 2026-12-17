@@ -383,7 +383,7 @@ export class LuckyDrawStore extends DurableObject {
   }
 
   async deleteImageIfUnused(id) {
-    if (!id) return;
+    if (!id || id[0] === "@") return;
     const s = this.state;
     const used =
       Object.values(s.theme.images).includes(id) ||
@@ -869,7 +869,8 @@ export class LuckyDrawStore extends DurableObject {
           for (const key of Object.keys(theme.images)) {
             if (!(key in images)) continue;
             const v = images[key];
-            const next = v && /^[a-z0-9]{6,32}$/.test(v) ? v : null;
+            // id ảnh đã tải lên, hoặc "@<chủ đề>" = ảnh của bộ chủ đề có sẵn
+            const next = v && (/^[a-z0-9]{6,32}$/.test(v) || /^@[a-z][a-z-]{1,23}$/.test(v)) ? v : null;
             if (theme.images[key] !== next) removed.push(theme.images[key]);
             theme.images[key] = next;
           }

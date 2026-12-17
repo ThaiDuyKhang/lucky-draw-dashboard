@@ -58,7 +58,7 @@
         (function () {
             const params = new URLSearchParams(location.search);
             let next = params.get("next") || "/dashboard";
-            if (!/^\/(?!\/)/.test(next)) next = "/dashboard"; // chỉ cho chuyển trong trang
+            if (!/^\/(?!\/)/.test(next) || next === "/" || next === "/index.html") next = "/dashboard"; // chỉ cho chuyển trong trang; đăng nhập xong vào Dashboard
 
             fetch("/api/session").then((r) => r.json()).then((s) => {
                 if (s.loggedIn) location.replace(next);
