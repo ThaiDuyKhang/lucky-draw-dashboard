@@ -202,7 +202,8 @@ $(document).ready(function () {
   }
 
   function showToast(message) {
-    const t = $('<div class="wheel-toast"></div>').text(message).appendTo("body");
+    const t = $('<div class="wheel-toast" role="alert"><i class="li icon-circle-alert"></i><span></span></div>').appendTo("body");
+    t.find("span").text(message);
     gsap.timeline({ onComplete: () => t.remove() })
       .from(t[0], { y: 30, autoAlpha: 0, duration: 0.35, ease: "back.out(2)" })
       .to(t[0], { y: 20, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, "+=3.6");
