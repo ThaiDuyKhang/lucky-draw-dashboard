@@ -19,9 +19,12 @@
   // Ảnh của bộ chủ đề có sẵn (giá trị "@tet", "@gala"...)
   const PRESET_FILES = { background: "bg.jpg", title: "title.webp", arrow: "arrow.webp", frame: "rim.webp" };
 
+  // Vòng quay riêng chạy dưới /v/<mã> (máy chủ chèn <meta name="ld-base">); vòng quay chính: ""
+  const BASE = (document.querySelector('meta[name="ld-base"]') || {}).content || "";
+
   function goLogin() {
     const next = location.pathname + location.search;
-    location.href = "/login?next=" + encodeURIComponent(next);
+    location.href = BASE + "/login?next=" + encodeURIComponent(next);
   }
 
   async function request(method, path, body, headers = {}) {
@@ -38,7 +41,7 @@
     }
     let res;
     try {
-      res = await fetch(path, opts);
+      res = await fetch(path.startsWith("/api/") ? BASE + path : path, opts);
     } catch (e) {
       throw new Error("Mất kết nối tới máy chủ. Kiểm tra Internet rồi thử lại.");
     }
@@ -57,6 +60,10 @@
   }
 
   const api = {
+    base: BASE,
+    // Đường dẫn trang trong cùng vòng quay (vd Api.page("/party/"))
+    page: (p) => BASE + p,
+    request,
     publicState: () => request("GET", "/api/state"),
     adminState: () => request("GET", "/api/admin/state"),
     // Thao tác admin: trả về { ok, state, ... }
@@ -70,12 +77,12 @@
       if (file.size > 8 * 1024 * 1024) return Promise.reject(new Error("File âm thanh quá lớn (tối đa 8MB)"));
       return request("POST", "/api/admin/audio", new Blob([file], { type }));
     },
-    audioUrl: (id) => "/api/audio/" + id,
+    audioUrl: (id) => BASE + "/api/audio/" + id,
     logout: () => request("POST", "/api/logout", {}),
     imageUrl: (id, key) => {
       if (!id) return DEFAULT_IMAGES[key] || "";
       if (id[0] === "@") return "/images/themes/" + id.slice(1) + "/" + (PRESET_FILES[key] || "");
-      return "/api/image/" + id;
+      return BASE + "/api/image/" + id;
     },
     DEFAULT_IMAGES,
     DEFAULT_COLORS,
@@ -97,7 +104,7 @@
     function connect() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       try {
-        ws = new WebSocket(proto + "//" + location.host + "/api/live");
+        ws = new WebSocket(proto + "//" + location.host + BASE + "/api/live");
       } catch (e) {
         return setTimeout(connect, retry);
       }

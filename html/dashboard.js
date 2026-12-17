@@ -43,6 +43,91 @@ $(function () {
     input.closest("form").on("reset", () => setTimeout(update));
   });
 
+  // ----- Vòng quay này (link riêng, mật khẩu, tài khoản) -----
+  async function loadWorkspaceInfo() {
+    try {
+      const w = await Api.request("GET", "/api/admin/workspace");
+      $("#ws-main").toggleClass("d-none", !w.main);
+      $("#ws-own").toggleClass("d-none", !!w.main);
+      if (w.main) return;
+      $("#ws-link").val(w.url);
+      $("#ws-owner-text").text(
+        w.isOwner
+          ? "Vòng quay đã lưu trong tài khoản của bạn: đăng nhập tài khoản trên máy khác là thấy."
+          : w.hasOwner
+            ? "Vòng quay này thuộc một tài khoản. Bạn đang đăng nhập bằng mật khẩu vòng quay."
+            : "Chưa gắn tài khoản: hãy lưu kỹ link và mật khẩu, hoặc lưu vào tài khoản để không lo mất."
+      );
+      $("#ws-claim").toggleClass("d-none", w.hasOwner);
+      $("#ws-pw-title").text(w.hasPassword ? "Đổi mật khẩu vòng quay" : "Đặt mật khẩu vòng quay");
+      $("#ws-pw-current-wrap").toggleClass("d-none", !w.hasPassword || w.isOwner);
+    } catch (e) {}
+  }
+  loadWorkspaceInfo();
+
+  $("#ws-copy").on("click", () => copyText($("#ws-link").val(), null));
+  $("#ws-claim").on("click", async () => {
+    try {
+      await Api.request("POST", "/api/admin/workspace-claim", {});
+      showToast("Đã lưu vòng quay vào tài khoản", "success");
+      loadWorkspaceInfo();
+    } catch (e) {
+      if (/tài khoản/.test(e.message) && confirm(e.message + ". Mở trang đăng nhập tài khoản?")) {
+        location.href = "/tai-khoan/?next=" + encodeURIComponent(location.pathname);
+      } else showToast(e.message, "danger");
+    }
+  });
+  $("#ws-pw-form").on("submit", async function (e) {
+    e.preventDefault();
+    try {
+      await Api.request("POST", "/api/admin/workspace-password", { current: $("#ws-pw-current").val(), next: $("#ws-pw-next").val() });
+      this.reset();
+      showToast("Đã lưu mật khẩu vòng quay", "success");
+      loadWorkspaceInfo();
+    } catch (err) {
+      showToast(err.message, "danger");
+    }
+  });
+
+  // ----- Sao lưu & khôi phục -----
+  $("#backup-export").on("click", () => {
+    const a = document.createElement("a");
+    a.href = Api.base + "/api/admin/export" + ($("#backup-data").is(":checked") ? "?data=1" : "");
+    a.download = "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast("Đang tải file sao lưu…");
+  });
+  $("#backup-import").on("click", () => $("#backup-file").val("").trigger("click"));
+  $("#backup-file").on("change", async function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    let backup;
+    try {
+      backup = JSON.parse(await file.text());
+    } catch (e) {
+      return showToast("File không đọc được (cần file .json đã xuất từ Vòng quay)", "danger");
+    }
+    if (!backup || backup.format !== "lucky-draw-backup") return showToast("File không phải bản sao lưu của Vòng quay may mắn", "danger");
+    const withData = !!backup.includesData && $("#backup-data").is(":checked");
+    const msg =
+      "Nhập cấu hình sẽ thay giao diện, thương hiệu, giải thưởng, email và Party hiện tại bằng nội dung trong file." +
+      (backup.includesData ? (withData ? "\nDanh sách người tham dự & người trúng cũng sẽ bị thay." : "\nFile có kèm danh sách người chơi nhưng sẽ KHÔNG nhập (bật công tắc \"Kèm danh sách...\" nếu muốn).") : "") +
+      "\n\nTiếp tục?";
+    if (!confirm(msg)) return;
+    loading(true);
+    try {
+      const res = await Api.request("POST", "/api/admin/import", { backup, includeData: withData });
+      setState(res.state);
+      showToast("Đã khôi phục cấu hình", "success");
+    } catch (e) {
+      showToast(e.message, "danger");
+    } finally {
+      loading(false);
+    }
+  });
+
   // Hiện mã màu cạnh ô chọn màu
   function syncColorHex() {
     $(".color-field").each(function () {
@@ -1291,7 +1376,7 @@ $(function () {
       if (ok) run("deletePartyImage", { kind, id: item.id }, "Đã xoá");
     });
 
-  $("#copy-party-link").on("click", () => copyText(location.origin + "/party/", null));
+  $("#copy-party-link").on("click", () => copyText(location.origin + Api.page("/party/"), null));
 
   // ==================== ỦNG HỘ TÁC GIẢ ====================
   const SUPPORT = { bank: "MB", account: "6006101991", name: "THAI DUY KHANG", note: "Ung ho tac gia" };
@@ -1343,14 +1428,14 @@ $(function () {
 
   // ==================== THANH TRÊN ====================
   $("#copy-board-link").on("click", function () {
-    copyText(location.origin + "/bang-danh-sach/", null);
+    copyText(location.origin + Api.page("/bang-danh-sach/"), null);
   });
 
   $("#logout").on("click", async function () {
     try {
       await Api.logout();
     } catch (e) {}
-    location.href = "/login";
+    location.href = Api.page("/login");
   });
 
   // Mở đúng tab khi tải lại trang (#tab-prizes ...)

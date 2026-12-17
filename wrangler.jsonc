@@ -13,11 +13,18 @@
     "run_worker_first": true,
     "html_handling": "auto-trailing-slash"
   },
-  // Toàn bộ dữ liệu (người tham dự, giải, người trúng, cài đặt, ảnh) lưu trong
+  // Dữ liệu mỗi vòng quay (người tham dự, giải, người trúng, cài đặt, ảnh) lưu trong
   // 1 Durable Object dùng SQLite — không cần tạo database thủ công.
   "durable_objects": {
-    "bindings": [{ "name": "STORE", "class_name": "LuckyDrawStore" }]
+    "bindings": [
+      { "name": "STORE", "class_name": "LuckyDrawStore" },
+      // Tài khoản, danh sách vòng quay riêng, mã Party lưu lên mây
+      { "name": "DIRECTORY", "class_name": "DirectoryStore" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LuckyDrawStore"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LuckyDrawStore"] },
+    { "tag": "v2", "new_sqlite_classes": ["DirectoryStore"] }
+  ],
   "observability": { "enabled": true }
 }

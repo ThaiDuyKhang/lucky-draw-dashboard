@@ -146,6 +146,26 @@
                     <input type="checkbox" class="switch" id="set-autoremove">
                 </label>
             </div>
+
+            <div class="field">
+                <span class="field-label">Lưu lên mây</span>
+                <span class="field-hint">Lưu danh sách tên và tuỳ chỉnh thành một mã ngắn để mở lại trên máy khác.
+                    Lưu lại lần nữa sẽ cập nhật đúng mã đó.</span>
+                <div class="cloud-saved" id="cloud-saved" hidden>
+                    <span>Mã của bạn</span>
+                    <strong id="cloud-code"></strong>
+                    <button type="button" class="btn-text" id="cloud-copy"><i class="li icon-copy"></i> Sao chép link</button>
+                </div>
+                <button type="button" class="btn-tonal mt-8" id="cloud-save"><i class="li icon-cloud-upload"></i> Lưu &amp;
+                    lấy mã</button>
+                <div class="cloud-open">
+                    <div class="text-field"><input type="text" id="cloud-input" maxlength="6" autocomplete="off"
+                            placeholder="Nhập mã 6 ký tự" aria-label="Mã lưu Party"></div>
+                    <button type="button" class="btn-tonal" id="cloud-load"><i class="li icon-cloud-download"></i>
+                        Mở</button>
+                </div>
+                <span class="field-hint" id="cloud-msg" role="status"></span>
+            </div>
         </div>
         <div class="sheet-footer">
             <button type="button" class="btn-text" id="settings-reset"><i class="li icon-rotate-ccw"></i> Mặc

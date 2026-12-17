@@ -843,3 +843,84 @@ textarea {
         padding: 8px;
     }
 }
+
+/* ----- Lưu lên mây ----- */
+.btn-tonal {
+    height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-secondary-container, #ffd8ec);
+    color: var(--md-on-secondary-container, #3a0a2a);
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-tonal:hover {
+    filter: brightness(0.97);
+}
+
+.btn-tonal:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.mt-8 {
+    margin-top: 10px;
+}
+
+.cloud-saved {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 12px;
+    padding: 10px 6px 10px 14px;
+    border-radius: 12px;
+    background: var(--md-surface-container);
+}
+
+.cloud-saved[hidden] {
+    display: none;
+}
+
+.cloud-saved > span {
+    font-size: 0.8rem;
+    color: var(--md-on-surface-variant);
+}
+
+.cloud-saved strong {
+    font-size: 1.3rem;
+    letter-spacing: 0.12em;
+    font-family: ui-monospace, Consolas, monospace;
+    margin-right: auto;
+}
+
+.cloud-open {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+}
+
+.cloud-open .text-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.cloud-open input {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.cloud-open input::placeholder {
+    text-transform: none;
+    letter-spacing: 0;
+}
