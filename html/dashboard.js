@@ -7,11 +7,12 @@ $(function () {
 
   // ==================== TIỆN ÍCH ====================
   function showToast(message, type = "info") {
-    const colors = { success: "#198754", danger: "#dc3545", warning: "#ffc107", info: "#246d4b" };
-    const toast = $('<div class="toast-notification"></div>')
-      .addClass("toast-" + type)
-      .css({ background: colors[type] || colors.info, color: type === "warning" ? "#212529" : "#fff" })
-      .text(message);
+    // Snackbar M3: nền tối, icon theo loại thông báo (không dùng viền màu một bên)
+    const icons = { success: "circle-check", danger: "circle-alert", warning: "triangle-alert", info: "info" };
+    const toast = $('<div class="toast-notification" role="status"><i class="li"></i><span></span></div>')
+      .addClass("toast-" + type);
+    toast.find(".li").addClass("icon-" + (icons[type] || icons.info));
+    toast.find("span").text(message);
     $(".toast-stack").length || $("body").append('<div class="toast-stack"></div>');
     $(".toast-stack").append(toast);
     // Snackbar trượt vào / ra bằng GSAP
@@ -23,6 +24,23 @@ $(function () {
   // Điện thoại: tab đang chọn luôn hiện trong thanh tab vuốt ngang
   $(".admin-tabs").on("shown.bs.tab", ".nav-link", function () {
     this.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  });
+
+  // Ô chọn tệp tiếng Việt thay cho "Choose File / No file chosen" của trình duyệt
+  $("input[type=file].form-control").each(function () {
+    const input = $(this).addClass("visually-hidden").removeClass("form-control form-control-sm");
+    const isAudio = /audio/.test(input.attr("accept") || "");
+    const picker = $(`<div class="file-picker mb-2">
+        <button type="button" class="btn btn-sm btn-light"><i class="li icon-${isAudio ? "music" : "image"}"></i> Chọn tệp</button>
+        <span class="file-picker-name">Chưa chọn tệp</span></div>`);
+    input.before(picker).appendTo(picker);
+    const update = () => {
+      const f = input[0].files && input[0].files[0];
+      picker.toggleClass("has-file", !!f).find(".file-picker-name").text(f ? f.name : "Chưa chọn tệp");
+    };
+    picker.find("button").on("click", () => input.trigger("click"));
+    input.on("change", update);
+    input.closest("form").on("reset", () => setTimeout(update));
   });
 
   // Hiện mã màu cạnh ô chọn màu

@@ -1547,18 +1547,28 @@ body.md3-admin {
     background: #2c322d !important;
     color: #edf2ea !important;
     border: 0 !important;
-    border-left: 4px solid #6fdb97 !important;
     font-weight: 400;
     font-size: .9rem;
     padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.4;
 }
 
-.md3-admin .toast-notification.toast-danger {
-    border-left-color: #ffb4ab !important;
+.md3-admin .toast-notification .li {
+    font-size: 1.15rem;
+    line-height: 1.2;
+    flex-shrink: 0;
+    color: #8bd7a4;
 }
 
-.md3-admin .toast-notification.toast-warning {
-    border-left-color: #ffd97a !important;
+.md3-admin .toast-notification.toast-danger .li {
+    color: #ffb4ab;
+}
+
+.md3-admin .toast-notification.toast-warning .li {
+    color: #ffd97a;
 }
 
 .md3-admin .toast-stack {
@@ -1853,9 +1863,14 @@ body.md3-login .card-body {
 
     .theme-pack-info {
         padding: 8px 10px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
     }
 
     .theme-pack-name {
-        font-size: .8rem;
+        font-size: .8125rem;
+        white-space: normal;
+        line-height: 1.25;
     }
 }

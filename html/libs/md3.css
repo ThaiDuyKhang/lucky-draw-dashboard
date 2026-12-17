@@ -766,3 +766,40 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
     display: none;
 }
+
+/* Ô chọn tệp (nút + tên tệp) */
+.file-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 12px 6px 6px;
+    border: 1px dashed var(--md-outline);
+    border-radius: 12px;
+    background: var(--md-surface-container-lowest);
+    min-width: 0;
+}
+
+.file-picker .btn {
+    flex-shrink: 0;
+}
+
+.file-picker-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .875rem;
+    color: var(--md-on-surface-variant);
+}
+
+.file-picker.has-file {
+    border-style: solid;
+    border-color: var(--md-primary);
+}
+
+.file-picker.has-file .file-picker-name {
+    color: var(--md-on-surface);
+    font-weight: 500;
+}
