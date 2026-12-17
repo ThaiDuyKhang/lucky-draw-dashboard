@@ -22,13 +22,14 @@
                 <div class="card shadow">
                     <div class="card-header text-white">
                         <h5 class="mb-0"><i class="li icon-shield-check"></i> Đăng nhập quản trị</h5>
+                        <div class="login-ws small d-none" id="ws-name"></div>
                     </div>
                     <div class="card-body">
                         <div id="default-password" class="alert alert-info small d-none">
                             <i class="li icon-key-round"></i> Mật khẩu mặc định: <strong class="user-select-all">12345678</strong>
                         </div>
                         <form id="login-form">
-                            <label for="password" class="form-label">Mật khẩu</label>
+                            <label for="password" class="form-label" id="password-label">Mật khẩu</label>
                             <div class="input-group mb-3">
                                 <input type="password" class="form-control" id="password" autocomplete="current-password"
                                     required autofocus>
@@ -36,18 +37,25 @@
                                     aria-label="Hiện mật khẩu"><i class="li icon-eye"></i></button>
                             </div>
                             <div class="form-check mb-3">
-                                <input class="form-check-input" type="checkbox" id="remember">
+                                <input class="form-check-input" type="checkbox" id="remember" checked>
                                 <label class="form-check-label" for="remember">Ghi nhớ đăng nhập 30 ngày</label>
                             </div>
-                            <div class="text-danger small mb-2" id="login-error"></div>
+                            <div class="text-danger small mb-2" id="login-error" role="alert"></div>
                             <button type="submit" class="btn btn-return w-100" id="login-btn">Đăng nhập</button>
                         </form>
+                        <div class="login-divider"><span>hoặc</span></div>
+                        <a class="btn btn-outline-dark w-100" id="account-login" href="/tai-khoan/"><i
+                                class="li icon-circle-user-round"></i> Đăng nhập bằng tài khoản</a>
+                        <p class="small text-muted text-center mt-3 mb-0" id="create-hint">
+                            Muốn có vòng quay riêng cho sự kiện của bạn?
+                            <a href="/tao-vong-quay/" class="fw-medium">Tạo vòng quay mới</a>
+                        </p>
                     </div>
                 </div>
-                <p class="text-center mt-3">
+                <p class="text-center mt-3 d-flex flex-wrap justify-content-center gap-2">
                     <a href="/bang-danh-sach/" class="btn btn-light btn-sm"><i class="li icon-list-ordered"></i> Xem bảng
                         danh sách công khai</a>
-                    <a href="/party/" class="btn btn-warning btn-sm ms-1"><i class="li icon-party-popper"></i> Vòng quay
+                    <a href="/party/" class="btn btn-warning btn-sm"><i class="li icon-party-popper"></i> Vòng quay
                         Party</a>
                 </p>
             </div>
@@ -56,14 +64,27 @@
 
     <script>
         (function () {
+            const BASE = (document.querySelector('meta[name="ld-base"]') || {}).content || "";
             const params = new URLSearchParams(location.search);
-            let next = params.get("next") || "/dashboard";
-            if (!/^\/(?!\/)/.test(next) || next === "/" || next === "/index.html") next = "/dashboard"; // chỉ cho chuyển trong trang; đăng nhập xong vào Dashboard
+            const home = BASE + "/dashboard";
+            let next = params.get("next") || home;
+            // chỉ cho chuyển trong cùng vòng quay; đăng nhập xong vào Dashboard
+            if (!/^\/(?!\/)/.test(next) || !next.startsWith(BASE + "/") || next === BASE + "/" || next === BASE + "/index.html") next = home;
+            document.getElementById("account-login").href = "/tai-khoan/?next=" + encodeURIComponent(next);
 
-            fetch("/api/session").then((r) => r.json()).then((s) => {
-                if (s.loggedIn) location.replace(next);
-                if (s.defaultPassword) {
-                    document.getElementById("default-password").classList.remove("d-none");
+            fetch(BASE + "/api/session").then((r) => r.json()).then((s) => {
+                if (s.loggedIn) return location.replace(next);
+                if (s.defaultPassword) document.getElementById("default-password").classList.remove("d-none");
+                if (s.workspace) {
+                    const el = document.getElementById("ws-name");
+                    el.textContent = s.workspace.name;
+                    el.classList.remove("d-none");
+                    document.getElementById("password-label").textContent = "Mật khẩu vòng quay";
+                    document.getElementById("create-hint").classList.add("d-none");
+                    if (!s.workspace.hasPassword) {
+                        document.getElementById("login-form").classList.add("d-none");
+                        document.querySelector(".login-divider").classList.add("d-none");
+                    }
                 }
             }).catch(() => { });
 
@@ -80,7 +101,7 @@
                 btn.disabled = true;
                 err.textContent = "";
                 try {
-                    const res = await fetch("/api/login", {
+                    const res = await fetch(BASE + "/api/login", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({

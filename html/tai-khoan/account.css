@@ -1,0 +1,329 @@
+/* Trang Tài khoản & Tạo vòng quay — Material 3 (dùng chung token trong /libs/md3.css) */
+body.md3-page {
+    background: var(--md-surface);
+    color: var(--md-on-surface);
+    min-height: 100vh;
+}
+
+.page-bar {
+    background: var(--md-surface-container);
+    border-bottom: 1px solid var(--md-outline-variant);
+    padding: 10px 0;
+}
+
+.page-bar .container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: var(--md-on-surface);
+    text-decoration: none;
+    margin-right: auto;
+    min-width: 0;
+}
+
+.page-brand .li {
+    color: var(--md-primary);
+    font-size: 1.3rem;
+}
+
+.page-brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.page-wrap {
+    max-width: 1040px;
+    padding-top: 28px;
+    padding-bottom: 48px;
+}
+
+.page-narrow {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.md3-page .card {
+    border-radius: 24px;
+    border: 1px solid var(--md-outline-variant);
+    box-shadow: none;
+    background: var(--md-surface-container-lowest);
+}
+
+.md3-page .card-body {
+    padding: 24px;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 400;
+    margin: 0 0 4px;
+}
+
+.page-sub {
+    color: var(--md-on-surface-variant);
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* Segmented: Đăng nhập / Đăng ký */
+.seg {
+    display: flex;
+    border: 1px solid var(--md-outline);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.seg button {
+    flex: 1;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    font-weight: 500;
+    font-size: .875rem;
+    color: var(--md-on-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.seg button + button {
+    border-left: 1px solid var(--md-outline);
+}
+
+.seg button.active {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+}
+
+.divider-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--md-on-surface-variant);
+    font-size: .8125rem;
+    margin: 18px 0;
+}
+
+.divider-text::before,
+.divider-text::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--md-outline-variant);
+}
+
+.btn-google {
+    --bs-btn-bg: #fff;
+    --bs-btn-color: #1f1f1f;
+    --bs-btn-border-color: var(--md-outline);
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-color: #1f1f1f;
+    --bs-btn-hover-border-color: var(--md-outline);
+    background: #fff !important;
+    color: #1f1f1f !important;
+    border-color: var(--md-outline) !important;
+}
+
+.btn-google svg {
+    width: 18px;
+    height: 18px;
+}
+
+.form-msg {
+    min-height: 1.25rem;
+    font-size: .875rem;
+    margin-bottom: 8px;
+}
+
+.form-msg.err {
+    color: var(--md-error);
+}
+
+.form-msg.ok {
+    color: var(--md-primary);
+}
+
+/* Danh sách vòng quay */
+.wheel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+}
+
+.wheel-card {
+    border: 1px solid var(--md-outline-variant);
+    border-radius: 16px;
+    padding: 16px;
+    background: var(--md-surface-container-lowest);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.wheel-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.wheel-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.wheel-card-name {
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.wheel-card-link {
+    font-size: .8125rem;
+    color: var(--md-on-surface-variant);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wheel-card-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.wheel-card-actions .dropdown {
+    margin-left: auto;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--md-on-surface-variant);
+    border: 1px dashed var(--md-outline-variant);
+    border-radius: 16px;
+}
+
+.empty-state .li {
+    font-size: 2rem;
+    color: var(--md-primary);
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* Kết quả tạo vòng quay */
+.link-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 12px;
+    background: var(--md-surface-container);
+    min-width: 0;
+}
+
+.link-box code {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--md-on-surface);
+    font-size: .9rem;
+}
+
+.success-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 12px;
+}
+
+.toast-stack {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.snack {
+    background: #2c322d;
+    color: #edf2ea;
+    padding: 14px 18px;
+    border-radius: 8px;
+    box-shadow: var(--md-elev-3);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 480px;
+    font-size: .9rem;
+}
+
+.snack .li {
+    color: #8bd7a4;
+    font-size: 1.1rem;
+}
+
+.snack.err .li {
+    color: #ffb4ab;
+}
+
+@media (max-width: 575.98px) {
+    .page-wrap {
+        padding-top: 16px;
+    }
+
+    .md3-page .card-body {
+        padding: 18px 16px;
+    }
+
+    .page-title {
+        font-size: 1.4rem;
+    }
+
+    .page-bar .btn-label {
+        display: none;
+    }
+
+    .wheel-grid {
+        grid-template-columns: 1fr;
+    }
+}

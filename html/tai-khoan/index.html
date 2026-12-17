@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+    <link href="/libs/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/libs/lucide/lucide.css">
+    <link rel="stylesheet" href="/libs/fonts/roboto/roboto.css">
+    <link rel="stylesheet" href="/libs/md3.css">
+    <link rel="stylesheet" href="/tai-khoan/account.css">
+    <title data-page="Tài khoản">Tài khoản - Vòng Quay May Mắn</title>
+</head>
+
+<body class="md3-page">
+    <header class="page-bar">
+        <div class="container">
+            <a class="page-brand" href="/tai-khoan/"><i class="li icon-target"></i><span>Vòng quay may mắn</span></a>
+            <a class="btn btn-sm btn-return" href="/tao-vong-quay/" id="bar-create"><i class="li icon-plus"></i><span
+                    class="btn-label">Tạo vòng quay</span></a>
+            <button type="button" class="btn btn-sm btn-outline-dark d-none" id="logout"><i
+                    class="li icon-log-out"></i><span class="btn-label">Đăng xuất</span></button>
+        </div>
+    </header>
+
+    <main class="container page-wrap">
+        <!-- ============ CHƯA ĐĂNG NHẬP ============ -->
+        <section id="guest" class="page-narrow d-none">
+            <h1 class="page-title" id="guest-title">Tài khoản</h1>
+            <p class="page-sub">Đăng nhập để quản lý các vòng quay của bạn trên mọi thiết bị.</p>
+            <div class="card">
+                <div class="card-body">
+                    <div class="seg" role="tablist" id="auth-seg">
+                        <button type="button" class="active" data-mode="login" role="tab"><i class="li icon-log-in"></i>
+                            Đăng nhập</button>
+                        <button type="button" data-mode="register" role="tab"><i class="li icon-user-plus"></i> Đăng
+                            ký</button>
+                    </div>
+
+                    <a class="btn btn-google w-100 d-none" id="google-btn" href="/api/account/google">
+                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z" />
+                            <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+                            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+                            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
+                        </svg>
+                        Tiếp tục với Google
+                    </a>
+                    <div class="divider-text d-none" id="google-divider">hoặc dùng email</div>
+
+                    <!-- Đăng nhập -->
+                    <form id="login-form" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="l-email">Email</label>
+                            <input type="email" class="form-control" id="l-email" autocomplete="email" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="l-pass">Mật khẩu</label>
+                            <input type="password" class="form-control" id="l-pass" autocomplete="current-password" required>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="l-remember" checked>
+                                <label class="form-check-label" for="l-remember">Ghi nhớ 30 ngày</label>
+                            </div>
+                            <button type="button" class="btn btn-link btn-sm px-0" id="to-forgot">Quên mật khẩu?</button>
+                        </div>
+                        <div class="form-msg err" id="login-msg" role="alert"></div>
+                        <button type="submit" class="btn btn-return w-100" id="login-btn">Đăng nhập</button>
+                    </form>
+
+                    <!-- Đăng ký -->
+                    <form id="register-form" class="d-none" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="r-name">Tên hiển thị</label>
+                            <input class="form-control" id="r-name" autocomplete="name" maxlength="80">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="r-email">Email</label>
+                            <input type="email" class="form-control" id="r-email" autocomplete="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="r-pass">Mật khẩu</label>
+                            <input type="password" class="form-control" id="r-pass" autocomplete="new-password"
+                                placeholder="Tối thiểu 8 ký tự" required>
+                        </div>
+                        <div class="form-msg err" id="register-msg" role="alert"></div>
+                        <button type="submit" class="btn btn-return w-100" id="register-btn">Tạo tài khoản</button>
+                    </form>
+
+                    <!-- Quên mật khẩu -->
+                    <form id="forgot-form" class="d-none" novalidate>
+                        <p class="small text-muted">Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.</p>
+                        <div class="mb-3">
+                            <label class="form-label" for="f-email">Email</label>
+                            <input type="email" class="form-control" id="f-email" autocomplete="email" required>
+                        </div>
+                        <div class="form-msg" id="forgot-msg" role="alert"></div>
+                        <button type="submit" class="btn btn-return w-100" id="forgot-btn">Gửi liên kết</button>
+                        <button type="button" class="btn btn-link w-100 mt-2" data-back>Quay lại đăng nhập</button>
+                    </form>
+
+                    <!-- Đặt lại mật khẩu (từ email) -->
+                    <form id="reset-form" class="d-none" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="rs-pass">Mật khẩu mới</label>
+                            <input type="password" class="form-control" id="rs-pass" autocomplete="new-password"
+                                placeholder="Tối thiểu 8 ký tự" required>
+                        </div>
+                        <div class="form-msg err" id="reset-msg" role="alert"></div>
+                        <button type="submit" class="btn btn-return w-100" id="reset-btn">Đặt mật khẩu mới</button>
+                    </form>
+                </div>
+            </div>
+            <p class="small text-muted text-center mt-3">Không muốn tạo tài khoản? <a href="/tao-vong-quay/">Tạo vòng
+                    quay bằng link + mật khẩu</a></p>
+        </section>
+
+        <!-- ============ ĐÃ ĐĂNG NHẬP ============ -->
+        <section id="member" class="d-none">
+            <h1 class="page-title">Xin chào, <span id="m-name"></span></h1>
+            <p class="page-sub" id="m-email"></p>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <h2 class="section-title me-auto">Vòng quay của tôi</h2>
+                        <button type="button" class="btn btn-sm btn-light" id="show-add"><i class="li icon-link-2"></i>
+                            Thêm vòng quay có sẵn</button>
+                    </div>
+
+                    <form id="create-form" class="d-flex flex-wrap gap-2 mb-3" novalidate>
+                        <input class="form-control flex-grow-1" style="min-width:200px;flex-basis:240px" id="c-name"
+                            maxlength="80" placeholder="Tên sự kiện của vòng quay mới" aria-label="Tên vòng quay mới">
+                        <button type="submit" class="btn btn-return" id="create-btn"><i class="li icon-plus"></i> Tạo
+                            vòng quay</button>
+                    </form>
+
+                    <form id="add-form" class="d-none mb-3 p-3 rounded-4" style="background:var(--md-surface-container-low)"
+                        novalidate>
+                        <p class="small text-muted mb-2">Dán link vòng quay (dạng <code>…/v/abcd1234/</code>) và mật khẩu
+                            quản trị của nó để đưa vào tài khoản.</p>
+                        <div class="row g-2">
+                            <div class="col-sm-7"><input class="form-control" id="a-link" placeholder="Link hoặc mã vòng quay"
+                                    aria-label="Link hoặc mã vòng quay"></div>
+                            <div class="col-sm-5"><input type="password" class="form-control" id="a-pass"
+                                    placeholder="Mật khẩu vòng quay" aria-label="Mật khẩu vòng quay"></div>
+                        </div>
+                        <div class="form-msg err mt-2" id="add-msg" role="alert"></div>
+                        <button type="submit" class="btn btn-sm btn-return" id="add-btn">Thêm vào tài khoản</button>
+                    </form>
+
+                    <div class="wheel-grid" id="wheel-list"></div>
+                </div>
+            </div>
+
+            <div class="card mb-3 d-none" id="local-card">
+                <div class="card-body">
+                    <h2 class="section-title mb-1">Vòng quay trên máy này chưa có trong tài khoản</h2>
+                    <p class="small text-muted">Bấm "Thêm" và nhập mật khẩu của vòng quay để lưu vào tài khoản.</p>
+                    <div class="wheel-grid" id="local-list"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="section-title mb-3" id="pw-title">Đổi mật khẩu tài khoản</h2>
+                    <form id="pw-form" class="row g-2" novalidate>
+                        <div class="col-sm-6" id="pw-current-wrap">
+                            <input type="password" class="form-control" id="pw-current" autocomplete="current-password"
+                                placeholder="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại">
+                        </div>
+                        <div class="col-sm-6">
+                            <input type="password" class="form-control" id="pw-next" autocomplete="new-password"
+                                placeholder="Mật khẩu mới (tối thiểu 8 ký tự)" aria-label="Mật khẩu mới">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-msg err" id="pw-msg" role="alert"></div>
+                            <button type="submit" class="btn btn-outline-dark" id="pw-btn">Lưu mật khẩu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/libs/bootstrap.bundle.min.js"></script>
+    <script src="/libs/gsap.min.js"></script>
+    <script src="/tai-khoan/common.js"></script>
+    <script src="/tai-khoan/account.js"></script>
+</body>
+
+</html>

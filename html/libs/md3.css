@@ -803,3 +803,30 @@ input[type="password"]::-ms-clear {
     color: var(--md-on-surface);
     font-weight: 500;
 }
+
+/* Nút chính (filled) dùng chung mọi trang */
+.btn-return {
+    --bs-btn-bg: var(--md-primary);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--md-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--md-primary);
+    --bs-btn-active-color: #fff;
+    --bs-btn-border-color: var(--md-primary);
+    --bs-btn-hover-border-color: var(--md-primary);
+    --bs-btn-active-border-color: var(--md-primary);
+    --bs-btn-disabled-bg: var(--md-primary);
+    --bs-btn-disabled-border-color: var(--md-primary);
+    --bs-btn-disabled-color: #fff;
+    background-color: var(--md-primary) !important;
+    color: #fff !important;
+}
+
+.btn-return:hover {
+    box-shadow: var(--md-elev-1);
+}
+
+/* Nút icon mở menu: không hiện mũi tên tam giác */
+.btn-icon.dropdown-toggle::after {
+    display: none;
+}

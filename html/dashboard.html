@@ -505,6 +505,87 @@
             <!-- ================= DỮ LIỆU ================= -->
             <div class="tab-pane fade" id="tab-data">
                 <div class="row g-4">
+                    <!-- Vòng quay này: link riêng, mật khẩu, tài khoản -->
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header text-white">
+                                <h5 class="mb-0">Vòng quay này</h5>
+                            </div>
+                            <div class="card-body" id="ws-card">
+                                <div id="ws-main" class="d-none">
+                                    <p class="small">Đây là <strong>vòng quay chính</strong> của trang. Mật khẩu đặt bằng
+                                        biến <code>ADMIN_PASSWORD</code> trên Cloudflare.</p>
+                                    <p class="small mb-3">Muốn mỗi sự kiện / mỗi người có vòng quay riêng (dữ liệu tách biệt,
+                                        mở được trên mọi máy bằng link riêng)?</p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-return" href="/tao-vong-quay/" target="_blank"><i
+                                                class="li icon-plus"></i> Tạo vòng quay riêng</a>
+                                        <a class="btn btn-outline-dark" href="/tai-khoan/" target="_blank"><i
+                                                class="li icon-circle-user-round"></i> Tài khoản</a>
+                                    </div>
+                                </div>
+                                <div id="ws-own" class="d-none">
+                                    <label class="form-label">Link vòng quay</label>
+                                    <div class="input-group mb-2">
+                                        <input class="form-control" id="ws-link" readonly aria-label="Link vòng quay">
+                                        <button type="button" class="btn btn-outline-dark" id="ws-copy"><i
+                                                class="li icon-copy"></i> Sao chép</button>
+                                    </div>
+                                    <p class="small text-muted mb-3" id="ws-owner-text"></p>
+                                    <div class="d-flex flex-wrap gap-2 mb-4">
+                                        <button type="button" class="btn btn-sm btn-light d-none" id="ws-claim"><i
+                                                class="li icon-circle-user-round"></i> Lưu vào tài khoản của tôi</button>
+                                        <a class="btn btn-sm btn-light" href="/tai-khoan/" target="_blank"><i
+                                                class="li icon-external-link"></i> Trang tài khoản</a>
+                                    </div>
+                                    <h6 class="theme-section-title" id="ws-pw-title">Đổi mật khẩu vòng quay</h6>
+                                    <form id="ws-pw-form" class="row g-2" novalidate>
+                                        <div class="col-sm-6" id="ws-pw-current-wrap">
+                                            <input type="password" class="form-control" id="ws-pw-current"
+                                                autocomplete="current-password" placeholder="Mật khẩu hiện tại"
+                                                aria-label="Mật khẩu hiện tại">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <input type="password" class="form-control" id="ws-pw-next"
+                                                autocomplete="new-password" placeholder="Mật khẩu mới (≥ 6 ký tự)"
+                                                aria-label="Mật khẩu mới">
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-outline-dark">Lưu mật khẩu</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sao lưu & khôi phục -->
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header text-white">
+                                <h5 class="mb-0">Sao lưu &amp; khôi phục</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="small">Xuất toàn bộ cấu hình (giao diện, thương hiệu, giải thưởng, email, âm
+                                    thanh &amp; hình Party, kèm ảnh) ra 1 file. Nhập file đó vào vòng quay khác (hoặc chính
+                                    vòng quay này) để khôi phục.</p>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="backup-data">
+                                    <label class="form-check-label" for="backup-data">Kèm danh sách người tham dự &amp;
+                                        người trúng thưởng</label>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-return" id="backup-export"><i
+                                            class="li icon-download"></i> Xuất cấu hình</button>
+                                    <button type="button" class="btn btn-outline-dark" id="backup-import"><i
+                                            class="li icon-upload"></i> Nhập cấu hình</button>
+                                    <input type="file" accept="application/json,.json" class="d-none"
+                                        id="backup-file">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="col-lg-6 d-none" id="legacy-card">
                         <div class="card shadow-sm h-100">
                             <div class="card-header text-white">

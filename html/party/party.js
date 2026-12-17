@@ -3,6 +3,8 @@
 // nút quay do admin cài sẵn trong Dashboard > tab Party. Mọi chuyển động dùng GSAP.
 (function () {
   const $ = (id) => document.getElementById(id);
+  // Vòng quay riêng chạy dưới /v/<mã>: API & ảnh lấy theo đường dẫn đó
+  const BASE = (document.querySelector('meta[name="ld-base"]') || {}).content || "";
   const STORE_KEY = "party_v1";
   const BUILTIN_SOUND = { id: "builtin", name: "Mặc định", spinUrl: "/sound/am-thanh-vong-quay.mp3", winUrl: "/sound/am-thanh-chien-thang.mp3" };
 
@@ -218,7 +220,7 @@
 
   // ---------- Âm thanh ----------
   function currentSound() {
-    const all = [BUILTIN_SOUND, ...config.sounds.map((s) => ({ id: s.id, name: s.name, spinUrl: "/api/audio/" + s.spinId, winUrl: s.winId ? "/api/audio/" + s.winId : BUILTIN_SOUND.winUrl }))];
+    const all = [BUILTIN_SOUND, ...config.sounds.map((s) => ({ id: s.id, name: s.name, spinUrl: BASE + "/api/audio/" + s.spinId, winUrl: s.winId ? BASE + "/api/audio/" + s.winId : BUILTIN_SOUND.winUrl }))];
     return all.find((s) => s.id === prefs.soundId) || all.find((s) => s.id === config.defaultSoundId) || all[0];
   }
 
@@ -277,7 +279,7 @@
 
   function applyBg(id) {
     const bg = config.backgrounds.find((b) => b.id === id);
-    document.body.style.backgroundImage = bg ? `url("/api/image/${bg.imageId}")` : "";
+    document.body.style.backgroundImage = bg ? `url("${BASE}/api/image/${bg.imageId}")` : "";
   }
 
   $("bg-select").addEventListener("change", (e) => {
@@ -294,7 +296,7 @@
     img.hidden = !custom;
     $("spin-btn-default").style.display = custom ? "none" : "";
     btn.classList.toggle("has-image", !!custom);
-    if (custom) img.src = "/api/image/" + config.button.imageId;
+    if (custom) img.src = BASE + "/api/image/" + config.button.imageId;
     // Tâm hình tròn của nút trùng tâm vòng quay (giọt nước: tâm ở 60% chiều cao)
     gsap.set(btn, { xPercent: -50, yPercent: custom ? -50 : -60 });
   }
@@ -578,6 +580,102 @@
     $("btn-fullscreen").innerHTML = document.fullscreenElement ? '<i class="li icon-minimize"></i>' : '<i class="li icon-maximize"></i>';
   });
 
+  // ---------- Lưu lên mây bằng mã 6 ký tự ----------
+  const CLOUD_KEY = "party_cloud";
+  let cloud = {};
+  try {
+    cloud = JSON.parse(localStorage.getItem(CLOUD_KEY)) || {};
+  } catch (e) {}
+
+  function cloudLink(code) {
+    return location.origin + location.pathname + "?ma=" + code;
+  }
+
+  function renderCloud(msg = "") {
+    $("cloud-saved").hidden = !cloud.code;
+    $("cloud-code").textContent = cloud.code || "";
+    $("cloud-save").innerHTML = cloud.code ? '<i class="li icon-cloud-upload"></i> Cập nhật lên mây' : '<i class="li icon-cloud-upload"></i> Lưu &amp; lấy mã';
+    $("cloud-msg").textContent = msg;
+  }
+
+  function applyCloudData(d) {
+    if (!d || typeof d !== "object") return;
+    if (d.settings) prefs.settings = Object.assign({}, DEFAULTS, d.settings);
+    if (d.soundId !== undefined) prefs.soundId = d.soundId;
+    if (d.bgId !== undefined) prefs.bgId = d.bgId;
+    persist();
+    renderTitle();
+    renderButtonText();
+    renderSoundSelect();
+    renderBgSelect();
+    if (Array.isArray(d.names)) setNames(d.names.map((x) => String(x).slice(0, 80)).slice(0, 200));
+    if (!sheet.hidden) fillSettings();
+    popWheel();
+  }
+
+  async function cloudFetch(method, path, body) {
+    const res = await fetch(BASE + path, {
+      method,
+      headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-LD-Admin": "1" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || "Không kết nối được máy chủ");
+    return data;
+  }
+
+  $("cloud-save").addEventListener("click", async () => {
+    const btn = $("cloud-save");
+    btn.disabled = true;
+    try {
+      const data = { names: prefs.names, settings: prefs.settings, soundId: prefs.soundId, bgId: prefs.bgId };
+      const r = await cloudFetch("POST", "/api/party-cloud", { code: cloud.code, token: cloud.token, data });
+      const updated = r.code === cloud.code;
+      cloud = { code: r.code, token: r.token };
+      try {
+        localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud));
+      } catch (e) {}
+      renderCloud(updated ? "Đã cập nhật lên mây." : "Đã lưu. Trên máy khác, mở Party rồi nhập mã này.");
+      gsap.fromTo("#cloud-saved", { scale: 0.94 }, { scale: 1, duration: 0.4, ease: "back.out(3)" });
+    } catch (e) {
+      renderCloud(e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("cloud-copy").addEventListener("click", async () => {
+    const link = cloudLink(cloud.code);
+    try {
+      await navigator.clipboard.writeText(link);
+      renderCloud("Đã sao chép link: " + link);
+    } catch (e) {
+      renderCloud("Link: " + link);
+    }
+  });
+
+  async function loadCode(code) {
+    code = String(code || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) return renderCloud("Mã gồm 6 ký tự (chữ và số).");
+    $("cloud-load").disabled = true;
+    try {
+      const r = await cloudFetch("GET", "/api/party-cloud/" + code);
+      applyCloudData(r.data);
+      renderCloud("Đã mở dữ liệu từ mã " + code + ".");
+      $("cloud-input").value = "";
+    } catch (e) {
+      renderCloud(e.message);
+    } finally {
+      $("cloud-load").disabled = false;
+    }
+  }
+
+  $("cloud-load").addEventListener("click", () => loadCode($("cloud-input").value));
+  $("cloud-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") loadCode(e.target.value);
+  });
+  renderCloud();
+
   // ---------- Khởi động ----------
   renderTitle();
   renderButtonText();
@@ -595,7 +693,7 @@
   gsap.from("#spin-btn", { scale: 0, duration: 0.6, delay: 0.35, ease: "back.out(3)" });
   gsap.from(".party-toolbar > *, .names-panel", { y: 20, autoAlpha: 0, duration: 0.5, stagger: 0.06, delay: 0.2, ease: "power2.out", clearProps: "transform,opacity,visibility" });
 
-  fetch("/api/party")
+  fetch(BASE + "/api/party")
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((c) => {
       config = c;
@@ -603,5 +701,13 @@
       renderBgSelect();
       renderButton();
     })
-    .catch(() => {}); // không có mạng / máy chủ: vẫn chơi được với âm thanh & nền mặc định
+    .catch(() => {}) // không có mạng / máy chủ: vẫn chơi được với âm thanh & nền mặc định
+    .finally(() => {
+      // Mở bằng link có mã (?ma=ABC123)
+      const code = new URLSearchParams(location.search).get("ma");
+      if (code) {
+        loadCode(code);
+        history.replaceState(null, "", location.pathname);
+      }
+    });
 })();

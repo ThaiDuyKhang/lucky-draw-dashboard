@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+    <link href="/libs/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/libs/lucide/lucide.css">
+    <link rel="stylesheet" href="/libs/fonts/roboto/roboto.css">
+    <link rel="stylesheet" href="/libs/md3.css">
+    <link rel="stylesheet" href="/tai-khoan/account.css">
+    <title data-page="Tạo vòng quay mới">Tạo vòng quay mới - Vòng Quay May Mắn</title>
+</head>
+
+<body class="md3-page">
+    <header class="page-bar">
+        <div class="container">
+            <a class="page-brand" href="/tao-vong-quay/"><i class="li icon-target"></i><span>Vòng quay may mắn</span></a>
+            <a class="btn btn-sm btn-outline-dark" href="/tai-khoan/" id="account-btn"><i
+                    class="li icon-circle-user-round"></i><span class="btn-label">Tài khoản</span></a>
+        </div>
+    </header>
+
+    <main class="container page-wrap">
+        <div class="page-narrow">
+            <!-- Bước 1: nhập thông tin -->
+            <section id="step-form">
+                <h1 class="page-title">Tạo vòng quay mới</h1>
+                <p class="page-sub">Vòng quay riêng cho sự kiện của bạn: danh sách người chơi, giải thưởng, giao diện
+                    tách biệt hoàn toàn. Mở được trên mọi thiết bị bằng link riêng.</p>
+                <div class="card">
+                    <div class="card-body">
+                        <form id="create-form" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="w-name">Tên sự kiện</label>
+                                <input class="form-control" id="w-name" maxlength="80" required
+                                    placeholder="VD: Tất niên công ty ABC 2026">
+                            </div>
+                            <div class="alert alert-success small d-none" id="owner-note">
+                                <i class="li icon-circle-user-round"></i> Vòng quay sẽ được lưu vào tài khoản
+                                <strong id="owner-email"></strong>. Mật khẩu bên dưới không bắt buộc (dùng khi muốn cho
+                                người khác cùng quản lý).
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="w-pass">Mật khẩu quản trị</label>
+                                <input type="password" class="form-control" id="w-pass" minlength="6"
+                                    autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="w-pass2">Nhập lại mật khẩu</label>
+                                <input type="password" class="form-control" id="w-pass2" autocomplete="new-password">
+                            </div>
+                            <div class="form-msg err" id="create-msg" role="alert"></div>
+                            <button type="submit" class="btn btn-return w-100" id="create-btn"><i
+                                    class="li icon-plus"></i> Tạo vòng quay</button>
+                        </form>
+                        <p class="small text-muted mt-3 mb-0" id="account-hint">
+                            Có tài khoản thì không lo mất link: <a href="/tai-khoan/?next=%2Ftao-vong-quay%2F">đăng nhập
+                                hoặc đăng ký</a> trước khi tạo.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bước 2: đã tạo xong -->
+            <section id="step-done" class="d-none">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="success-icon"><i class="li icon-check"></i></div>
+                        <h1 class="page-title">Đã tạo vòng quay</h1>
+                        <p class="page-sub mb-3" id="done-name"></p>
+                        <label class="form-label">Link vòng quay của bạn</label>
+                        <div class="link-box mb-2">
+                            <code id="done-link"></code>
+                            <button type="button" class="btn btn-sm btn-light" id="copy-link"><i class="li icon-copy"></i>
+                                Sao chép</button>
+                        </div>
+                        <div class="alert alert-warning small mb-3" id="save-warning">
+                            <i class="li icon-triangle-alert"></i> <strong>Hãy lưu lại link này và mật khẩu.</strong>
+                            Mất link sẽ rất khó tìm lại. Link cũng được nhớ trên trình duyệt này, ở mục "Vòng quay đã
+                            tạo trên máy này" bên dưới.
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-return" id="open-dashboard"><i class="li icon-layout-dashboard"></i> Mở
+                                Dashboard</a>
+                            <a class="btn btn-outline-dark" id="open-wheel" target="_blank"><i class="li icon-target"></i>
+                                Mở vòng quay</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vòng quay đã tạo trên máy này -->
+            <section class="mt-4 d-none" id="local-section">
+                <h2 class="section-title mb-2">Vòng quay đã tạo trên máy này</h2>
+                <div class="d-flex flex-column gap-2" id="local-list"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/libs/gsap.min.js"></script>
+    <script src="/tai-khoan/common.js"></script>
+    <script>
+        (function () {
+            const $ = (id) => document.getElementById(id);
+            let user = null;
+
+            function renderLocal() {
+                const list = Acc.localWheels();
+                $("local-section").classList.toggle("d-none", !list.length);
+                $("local-list").innerHTML = list.map((w) => `
+                    <div class="wheel-card">
+                      <div class="wheel-card-head">
+                        <div class="wheel-card-icon"><i class="li icon-target"></i></div>
+                        <div class="flex-grow-1 min-w-0" style="min-width:0">
+                          <div class="wheel-card-name">${Acc.esc(w.name)}</div>
+                          <div class="wheel-card-link">${location.host}/v/${w.id}/</div>
+                        </div>
+                      </div>
+                      <div class="wheel-card-actions">
+                        <a class="btn btn-sm btn-return" href="/v/${w.id}/dashboard">Dashboard</a>
+                        <button type="button" class="btn btn-sm btn-outline-dark" data-copy="${w.id}"><i class="li icon-copy"></i> Sao chép link</button>
+                      </div>
+                    </div>`).join("");
+            }
+            $("local-list").addEventListener("click", (e) => {
+                const b = e.target.closest("[data-copy]");
+                if (b) Acc.copy(location.origin + "/v/" + b.dataset.copy + "/");
+            });
+
+            Acc.call("GET", "/api/account/me").then((r) => {
+                user = r.user;
+                if (user) {
+                    $("owner-note").classList.remove("d-none");
+                    $("owner-email").textContent = user.email;
+                    $("account-hint").classList.add("d-none");
+                    $("w-pass").placeholder = "Không bắt buộc (tối thiểu 6 ký tự)";
+                    $("account-btn").innerHTML = '<i class="li icon-circle-user-round"></i><span class="btn-label">' + Acc.esc(user.name) + "</span>";
+                }
+            }).catch(() => { });
+
+            $("create-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const name = $("w-name").value.trim();
+                const pass = $("w-pass").value;
+                const msg = $("create-msg");
+                msg.textContent = "";
+                if (!name) return (msg.textContent = "Vui lòng nhập tên sự kiện"), $("w-name").focus();
+                if ((!user || pass) && pass.length < 6) return (msg.textContent = "Mật khẩu tối thiểu 6 ký tự"), $("w-pass").focus();
+                if (pass !== $("w-pass2").value) return (msg.textContent = "Hai mật khẩu chưa khớp"), $("w-pass2").focus();
+                Acc.busy($("create-btn"), true);
+                try {
+                    const r = await Acc.call("POST", "/api/workspaces", { name, password: pass });
+                    const link = location.origin + r.path;
+                    Acc.rememberWheel(r.id, name);
+                    $("done-name").textContent = name;
+                    $("done-link").textContent = link;
+                    $("copy-link").onclick = () => Acc.copy(link);
+                    $("open-dashboard").href = r.path + "dashboard";
+                    $("open-wheel").href = r.path;
+                    if (user) $("save-warning").innerHTML = '<i class="li icon-circle-check"></i> Vòng quay đã được lưu vào tài khoản <strong>' + Acc.esc(user.email) + "</strong>. Đăng nhập tài khoản trên máy khác là thấy.";
+                    $("save-warning").classList.toggle("alert-warning", !user);
+                    $("save-warning").classList.toggle("alert-success", !!user);
+                    $("step-form").classList.add("d-none");
+                    $("step-done").classList.remove("d-none");
+                    renderLocal();
+                    if (window.gsap) gsap.from("#step-done .card", { y: 20, autoAlpha: 0, duration: 0.45, ease: "power3.out" });
+                } catch (err) {
+                    msg.textContent = err.message;
+                } finally {
+                    Acc.busy($("create-btn"), false);
+                }
+            });
+
+            renderLocal();
+        })();
+    </script>
+</body>
+
+</html>

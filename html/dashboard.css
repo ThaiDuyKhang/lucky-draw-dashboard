@@ -1874,3 +1874,27 @@ body.md3-login .card-body {
         line-height: 1.25;
     }
 }
+
+/* Đăng nhập: tên vòng quay riêng & dòng "hoặc" */
+body.md3-login .login-ws {
+    margin-top: 4px;
+    color: var(--md-on-surface-variant);
+    font-size: .9rem;
+}
+
+body.md3-login .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    color: var(--md-on-surface-variant);
+    font-size: .8125rem;
+}
+
+body.md3-login .login-divider::before,
+body.md3-login .login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--md-outline-variant);
+}

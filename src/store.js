@@ -3,6 +3,7 @@
 // thông báo "changed" qua WebSocket để tải lại dữ liệu.
 import { DurableObject } from "cloudflare:workers";
 import { renderEmail, callAppsScript } from "./email.js";
+import { hashPassword, verifyPassword } from "./auth.js";
 
 const STATE_KEY = "state";
 const MAX_PARTICIPANTS = 5000;
@@ -351,6 +352,160 @@ export class LuckyDrawStore extends DurableObject {
   async getImage(id) {
     if (!/^[a-z0-9]{6,32}$/.test(id || "")) return null;
     return (await this.ctx.storage.get("img:" + id)) || null;
+  }
+
+  // ---------- Vòng quay riêng (/v/<mã>): thông tin & mật khẩu ----------
+  // meta: { id, name, pass: {hash,salt} | null, stamp, ownerId, createdAt }
+  async getMeta() {
+    const m = await this.ctx.storage.get("meta");
+    return m ? { exists: true, id: m.id, name: m.name, hasPassword: !!m.pass, stamp: m.stamp, ownerId: m.ownerId || null } : { exists: false };
+  }
+
+  async initWorkspace({ id, name, password, ownerId }) {
+    if (await this.ctx.storage.get("meta")) return { ok: false, error: "Vòng quay đã tồn tại" };
+    const meta = {
+      id,
+      name: cleanText(name, 80) || "Vòng quay may mắn",
+      pass: password ? await hashPassword(password) : null,
+      stamp: randomId(6),
+      ownerId: ownerId || null,
+      createdAt: Date.now(),
+    };
+    await this.ctx.storage.put("meta", meta);
+    await this.load();
+    this.state.settings.eventName = meta.name;
+    this.state.branding.siteName = meta.name;
+    await this.save();
+    return { ok: true };
+  }
+
+  async checkWorkspacePassword(password) {
+    const m = await this.ctx.storage.get("meta");
+    if (!m || !m.pass) return null;
+    return (await verifyPassword(password, m.pass)) ? m.stamp : null;
+  }
+
+  async setWorkspacePassword({ current, next, byOwner }) {
+    const m = await this.ctx.storage.get("meta");
+    if (!m) return { ok: false, error: "Không tìm thấy vòng quay" };
+    if (m.pass && !byOwner && !(await verifyPassword(current, m.pass))) return { ok: false, error: "Mật khẩu hiện tại không đúng" };
+    if (String(next || "").length < 6) return { ok: false, error: "Mật khẩu tối thiểu 6 ký tự" };
+    m.pass = await hashPassword(next);
+    m.stamp = randomId(6); // các phiên đăng nhập bằng mật khẩu cũ hết hiệu lực
+    await this.ctx.storage.put("meta", m);
+    return { ok: true, stamp: m.stamp };
+  }
+
+  async setWorkspaceOwner(ownerId) {
+    const m = await this.ctx.storage.get("meta");
+    if (!m) return { ok: false };
+    m.ownerId = ownerId || null;
+    await this.ctx.storage.put("meta", m);
+    return { ok: true };
+  }
+
+  // ---------- Sao lưu / khôi phục cấu hình ----------
+  async exportBackup({ includeData }) {
+    const s = await this.load();
+    const imageIds = new Set();
+    const audioIds = new Set();
+    const addImg = (id) => id && id[0] !== "@" && imageIds.add(id);
+    Object.values(s.theme.images).forEach(addImg);
+    s.prizes.forEach((p) => addImg(p.imageId));
+    ["faviconId", "logoId", "shareImageId"].forEach((k) => addImg(s.branding[k]));
+    s.party.backgrounds.forEach((b) => addImg(b.imageId));
+    s.party.buttons.forEach((b) => addImg(b.imageId));
+    s.party.sounds.forEach((x) => {
+      if (x.spinId) audioIds.add(x.spinId);
+      if (x.winId) audioIds.add(x.winId);
+    });
+    if (includeData) s.winners.forEach((w) => addImg(w.prize?.imageId));
+    const toB64 = (buf) => {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    };
+    const images = {};
+    for (const id of imageIds) {
+      const img = await this.getImage(id);
+      if (img) images[id] = { type: img.type, data: toB64(img.data) };
+    }
+    const audio = {};
+    for (const id of audioIds) {
+      const a = await this.getAudio(id);
+      if (a) audio[id] = { type: a.type, data: toB64(a.data) };
+    }
+    const { secret, ...settings } = s.settings;
+    return {
+      format: "lucky-draw-backup",
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      includesData: !!includeData,
+      config: {
+        theme: s.theme,
+        branding: s.branding,
+        prizes: s.prizes.map(({ remaining, ...p }) => p),
+        currentPrizeId: s.currentPrizeId,
+        party: s.party,
+        settings,
+      },
+      data: includeData ? { participants: s.participants, winners: s.winners } : null,
+      images,
+      audio,
+    };
+  }
+
+  async importBackup({ backup, includeData }) {
+    await this.load();
+    if (!backup || backup.format !== "lucky-draw-backup" || !backup.config) {
+      return { ok: false, error: "File không phải bản sao lưu của Vòng quay may mắn" };
+    }
+    const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
+    // Ảnh & âm thanh giữ nguyên mã cũ (mã ngẫu nhiên 16 ký tự)
+    for (const [id, img] of Object.entries(backup.images || {})) {
+      if (!ID_RE.test(id) || !/^image\//.test(img.type || "")) continue;
+      const bytes = fromB64(img.data);
+      if (bytes.byteLength <= MAX_IMAGE_BYTES) await this.ctx.storage.put("img:" + id, { type: img.type, data: bytes });
+    }
+    for (const [id, a] of Object.entries(backup.audio || {})) {
+      if (!ID_RE.test(id) || !/^audio\//.test(a.type || "")) continue;
+      const bytes = fromB64(a.data);
+      if (bytes.byteLength > MAX_AUDIO_BYTES) continue;
+      const chunks = Math.ceil(bytes.byteLength / AUDIO_CHUNK);
+      const entries = { ["aud:" + id]: { type: a.type, size: bytes.byteLength, chunks } };
+      for (let i = 0; i < chunks; i++) entries[`aud:${id}:${i}`] = bytes.slice(i * AUDIO_CHUNK, (i + 1) * AUDIO_CHUNK);
+      await this.ctx.storage.put(entries);
+    }
+    const c = backup.config;
+    const base = defaultState();
+    const s = this.state;
+    if (c.theme) s.theme = { colors: { ...base.theme.colors, ...(c.theme.colors || {}) }, images: { ...base.theme.images, ...(c.theme.images || {}) } };
+    // Giữ tên vòng quay / sự kiện hiện tại (chỉ lấy cấu hình, không đổi danh tính)
+    const keepSite = s.branding.siteName;
+    const keepEvent = s.settings.eventName;
+    if (c.branding) s.branding = { ...base.branding, ...c.branding, siteName: keepSite };
+    if (Array.isArray(c.prizes)) s.prizes = c.prizes;
+    if ("currentPrizeId" in c) s.currentPrizeId = c.currentPrizeId;
+    if (c.party) s.party = { ...base.party, ...c.party };
+    if (c.settings) {
+      const { secret, ...rest } = c.settings;
+      s.settings = {
+        ...s.settings,
+        ...rest,
+        templates: {
+          win: { ...s.settings.templates.win, ...(rest.templates?.win || {}) },
+          cancel: { ...s.settings.templates.cancel, ...(rest.templates?.cancel || {}) },
+        },
+        eventName: keepEvent,
+      };
+    }
+    if (includeData && backup.data) {
+      if (Array.isArray(backup.data.participants)) s.participants = backup.data.participants;
+      if (Array.isArray(backup.data.winners)) s.winners = backup.data.winners;
+    }
+    await this.save();
+    return { ok: true, state: await this.getAdminState() };
   }
 
   // ---------- Thao tác của admin ----------
@@ -900,6 +1055,12 @@ export class LuckyDrawStore extends DurableObject {
     const scriptUrl = this.env.DEV_APPS_SCRIPT_URL || this.state.settings.scriptUrl;
     if (!scriptUrl) return { ok: false, error: "Chưa cấu hình URL Apps Script (Dashboard > Email & Google Sheet)" };
     return callAppsScript(scriptUrl, { ...payload, secret });
+  }
+
+  // Email hệ thống (vd đặt lại mật khẩu tài khoản) qua Apps Script của vòng quay chính
+  async sendSystemEmail({ to, subject, html, text }) {
+    await this.load();
+    return this.callScript({ action: "sendEmail", to, subject, htmlBody: html, textBody: text, name: this.state.settings.senderName || this.state.settings.eventName });
   }
 
   async sendRaw(winnerLike, type, origin) {
